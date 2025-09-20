@@ -1,0 +1,38 @@
+/* Agregar estilos para botones de filtro y mejoras visuales */
+.filter-btn {
+  @apply px-6 py-2 rounded-full border-2 border-primary text-primary font-medium transition-all duration-300 hover:bg-primary hover:text-white;
+}
+
+.filter-btn.active {
+  @apply bg-primary text-white;
+}
+
+.hover-lift {
+  @apply transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl;
+}
+
+.hero-gradient {
+  background: linear-gradient(135deg, rgba(139, 69, 19, 0.8) 0%, rgba(210, 105, 30, 0.6) 100%);
+}
+
+.fade-in {
+  animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mejoras responsive */
+@media (max-width: 768px) {
+  .filter-btn {
+    @apply px-4 py-2 text-sm;
+  }
+}

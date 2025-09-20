@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabores y Estilo - Restaurante</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Configuración de colores del restaurante */
+        :root {
+            --primary: #8B4513; /* Marrón cálido */
+            --secondary: #D2691E; /* Naranja chocolate */
+            --accent: #F4A460; /* Arena */
+            --background: #FFF8DC; /* Cornsilk */
+            --surface: #FFFFFF;
+            --text: #2C1810; /* Marrón oscuro */
+            --text-muted: #6B4423;
+            --border: #E5D5C8;
+        }
+        
+        .font-display { font-family: 'Playfair Display', serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        
+        /* Animaciones suaves */
+        .fade-in {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.8s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* Efectos hover personalizados */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(139, 69, 19, 0.15);
+        }
+        
+        /* Gradiente sutil para hero */
+        .hero-gradient {
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.9) 0%, rgba(210, 105, 30, 0.8) 100%);
+        }
+    </style>
+</head>
+<body class="font-body bg-[var(--background)] text-[var(--text)] overflow-x-hidden">
+    <!-- Navegación Principal -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 bg-[var(--surface)] shadow-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <h1 class="font-display text-2xl font-bold text-[var(--primary)]">Sabores y Estilo</h1>
+                </div>
+                
+                <!-- Navegación Desktop -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#" class="nav-link text-[var(--text)] hover:text-[var(--primary)] px-3 py-2 text-sm font-medium transition-colors duration-200" data-page="home">Inicio</a>
+                        <a href="#" class="nav-link text-[var(--text)] hover:text-[var(--primary)] px-3 py-2 text-sm font-medium transition-colors duration-200" data-page="menu">Menú</a>
+                        <a href="#" class="nav-link text-[var(--text)] hover:text-[var(--primary)] px-3 py-2 text-sm font-medium transition-colors duration-200" data-page="reservas">Reservas</a>
+                        <a href="#" class="nav-link text-[var(--text)] hover:text-[var(--primary)] px-3 py-2 text-sm font-medium transition-colors duration-200" data-page="contacto">Contacto</a>
+                    </div>
+                </div>
+                
+                <!-- Botón de búsqueda y reserva -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button id="search-btn" class="text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <button class="bg-[var(--primary)] text-white px-4 py-2 rounded-lg hover:bg-[var(--secondary)] transition-colors duration-200 font-medium" data-page="reservas">
+                        Reservar Mesa
+                    </button>
+                </div>
+                
+                <!-- Menú móvil -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menú móvil desplegable -->
+        <div id="mobile-menu" class="md:hidden hidden bg-[var(--surface)] border-t border-[var(--border)]">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#" class="nav-link block px-3 py-2 text-base font-medium text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200" data-page="home">Inicio</a>
+                <a href="#" class="nav-link block px-3 py-2 text-base font-medium text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200" data-page="menu">Menú</a>
+                <a href="#" class="nav-link block px-3 py-2 text-base font-medium text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200" data-page="reservas">Reservas</a>
+                <a href="#" class="nav-link block px-3 py-2 text-base font-medium text-[var(--text)] hover:text-[var(--primary)] transition-colors duration-200" data-page="contacto">Contacto</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Barra de búsqueda global -->
+    <div id="search-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-[var(--surface)] rounded-lg p-6 w-full max-w-md">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display text-lg font-semibold">Buscar en el menú</h3>
+                    <button id="close-search" class="text-[var(--text-muted)] hover:text-[var(--text)]">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <input type="text" id="search-input" placeholder="Buscar platos, ingredientes..." class="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent">
+                <div id="search-results" class="mt-4 max-h-60 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main id="main-content" class="pt-16">
+        <!-- Las páginas se cargarán aquí dinámicamente -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[var(--text)] text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="font-display text-xl font-semibold mb-4">Sabores y Estilo</h3>
+                    <p class="text-gray-300 text-sm">Experiencia culinaria única con los mejores sabores y el estilo más refinado.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Navegación</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200" data-page="home">Inicio</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200" data-page="menu">Menú</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200" data-page="reservas">Reservas</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition-colors duration-200" data-page="contacto">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li>📍 Calle Gourmet 123, Ciudad</li>
+                        <li>📞 +34 123 456 789</li>
+                        <li>✉️ info@saboresyestilo.com</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Horarios</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li>Lun - Vie: 12:00 - 23:00</li>
+                        <li>Sáb - Dom: 11:00 - 24:00</li>
+                        <li>Cocina cierra 1h antes</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-300">
+                <p>&copy; 2024 Sabores y Estilo. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
